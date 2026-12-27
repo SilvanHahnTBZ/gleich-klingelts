@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="de-CH"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gleich klingelt’s! · Grandhotel Bellevue</title>
+<meta name="description" content="Telefonjagd im Grandhotel Bellevue für 2 bis 6 Personen. Windows-Spiel herunterladen und mit Steam beitreten.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#11151c;color:#fff3dc;font:17px/1.48 "Segoe UI",sans-serif}
+main{display:grid;grid-template-columns:minmax(455px,1fr) 1fr;max-width:1400px;margin:auto;min-height:100svh}
+article{align-self:center;padding:40px clamp(28px,5vw,78px)}
+figure{margin:0;background:url(bellevue.bmp) 91% center/cover no-repeat;max-width:74svh;height:100svh;position:sticky;top:0;width:100%;justify-self:end}
+h1{font:italic bold clamp(38px,4.5vw,68px)/1 Georgia;margin:8px 0 14px}
+h2{font-size:22px;margin:24px 0 10px}
+p{margin:8px 0 18px}
+small{color:#e7bb7d;font-size:16px}
+a{color:#ffcf87}
+.btn,button,input{display:block;font:inherit;font-weight:650;padding:13px 15px;border-radius:5px;text-align:center;min-height:48px}
+.btn,button{cursor:pointer;background:#f5c788;color:#171310;text-decoration:none;border:0}
+.btn:hover,button:hover{background:#ffdfa5}
+:focus-visible{outline:3px solid white;outline-offset:3px}
+ol{padding-left:24px;margin:12px 0}
+li{padding:0 0 9px 5px}
+li::marker{color:#f5c788;font-weight:bold}
+details{border-top:1px solid #574b3e}
+summary{cursor:pointer;padding:14px 0;color:#f5c788;font-weight:600}
+.row{display:flex;gap:8px;align-items:center;margin:12px 0}
+input,output{min-width:0;flex:1;background:#242830;color:white;border:1px solid #957552;letter-spacing:2px;text-transform:uppercase}
+output{font:bold 24px Georgia;text-align:center;padding:11px 0;border-radius:5px}
+#note{color:#ffd59b;overflow-wrap:anywhere}
+@media(max-width:850px){
+main{display:flex;flex-direction:column;max-width:550px}
+figure{position:static;height:auto;min-height:0;aspect-ratio:1.12;background-position:right 32%;max-width:none}
+article{width:100%;padding:22px 20px 36px}
+body{font-size:16px}h1{font-size:clamp(33px,9vw,46px)}
+}
+</style>
+<main><figure role="img" aria-label="Waschbär mit rotem Telefon am Hoteleingang"></figure>
+<article>
+<small>Grandhotel Bellevue · 2 bis 6 Personen</small>
+<h1>Gleich klingelt’s!</h1>
+<p>Ruf deine Freunde an und finde sie am Klingeln. Wenn dein eigenes Telefon läutet, lauf!</p>
+<section id="guest" hidden>
+<b>Dein Raumcode</b><div class="row"><output id="code"></output><button id="copy">Code kopieren</button></div>
+</section>
+<a class="btn" href="https://github.com/SilvanHahnTBZ/gleich-klingelts/releases/download/v0.10.0/Bellevue10-Windows.zip">Windows-Download · 558 MB</a>
+<h2>So spielst du mit</h2>
+<ol>
+<li>Auf dem Windows-PC <a href="https://store.steampowered.com/about/">Steam</a> öffnen und mit deinem eigenen Konto anmelden.</li>
+<li>ZIP mit «Alle extrahieren» entpacken. Im Ordner «Gleich klingelts» <b>Metropol.exe</b> starten.</li>
+<li>«Mit Freunden» → «Mit Code beitreten» wählen. Raumcode einfügen und «Verbinden» drücken.</li>
+</ol>
+<details id="host"><summary>Eigene Runde eröffnen</summary>
+<p>Wähle «Mit Freunden» → «Online-Raum eröffnen». Trage hier den Code aus dem Spiel ein und schicke den Link an deine Freunde. Lass den Raum offen, bis alle da sind.</p>
+<label for="entry">Raumcode aus dem Spiel</label>
+<div class="row"><input id="entry" autocomplete="off" placeholder="5 Zeichen" spellcheck="false"><button id="share">Link kopieren</button></div>
+<div id="note" role="status"></div></details>
+<details><summary>Hilfe zum Spielstart</summary>
+<p>Die Windows-Testversion 0.10.0 ist unsigniert. Lade sie nur aus einer vertrauenswürdigen Quelle. Steam zeigt wegen der Testnummer 480 «Spacewar» an.</p>
+<p>Kein Raum gefunden? Prüft den aktuellen Code und die Spielversion. Tritt vor oder nach einer Runde bei. Falls Steam erst nach dem Spiel gestartet ist, öffne das Spiel neu.</p>
+<p>Mit WASD laufen, mit F anrufen, mit Linksklick fangen. Klingelt es bei dir, lauf zur roten Telefonzelle und drücke E.</p></details>
+</article></main>
+<script>
+const el=id=>document.getElementById(id), valid=s=>/^[A-HJ-NP-Z][A-HJ-NP-Z2-9]{4}$/.test(s);
+function show(){
+ const s=location.hash.slice(1).toUpperCase();
+ el('guest').hidden=!valid(s);
+ el('code').textContent=valid(s)?s:'';
+ el('host').open=s==='HOST';
+ el('copy').textContent='Code kopieren';
+}
+show();addEventListener('hashchange',show);
+el('copy').onclick=async()=>{
+ const s=el('code').textContent;
+ try{await navigator.clipboard.writeText(s);el('copy').textContent='Kopiert'}
+ catch{prompt('Raumcode kopieren',s)}
+};
+el('entry').oninput=()=>el('note').textContent='';
+el('share').onclick=async()=>{
+ const s=el('entry').value.trim().toUpperCase();
+ if(!valid(s)){el('note').textContent='Prüfe die fünf Zeichen aus dem Spiel.';el('entry').focus();return}
+ const url=location.href.split('#')[0]+'#'+s;
+ try{await navigator.clipboard.writeText(url);el('note').textContent='Link kopiert. '+url}
+ catch{el('note').textContent='Diesen Link teilen '+url}
+};
+</script></html>
+
